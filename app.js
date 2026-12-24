@@ -220,12 +220,11 @@
     return Boolean(trimStr(state.conn.gasUrl));
   }
 
-  function parseHashParams() {
-    var raw = window.location.hash || '';
+  function parseQueryString(raw) {
     if (!raw || raw.length < 2) {
       return null;
     }
-    var q = raw.charAt(0) === '#' ? raw.slice(1) : raw;
+    var q = (raw.charAt(0) === '#' || raw.charAt(0) === '?') ? raw.slice(1) : raw;
     var pairs = q.split('&');
     var out = {};
     var found = false;
@@ -243,6 +242,41 @@
       }
     }
     return found ? out : null;
+  }
+
+  function parseUrlConfigParams() {
+    var fromHash = parseQueryString(window.location.hash || '');
+    if (fromHash) {
+      return fromHash;
+    }
+    return parseQueryString(window.location.search || '');
+  }
+
+  function applyUrlConfigIfPresent() {
+    var urlCfg = parseUrlConfigParams();
+    if (!urlCfg) {
+      return false;
+    }
+    if (urlCfg.gasUrl) {
+      state.conn.gasUrl = trimStr(urlCfg.gasUrl);
+    }
+    if (typeof urlCfg.token === 'string') {
+      state.conn.token = trimStr(urlCfg.token);
+    }
+    if (urlCfg.listId) {
+      state.conn.listId = trimStr(urlCfg.listId);
+    }
+    saveConnectionConfig();
+    try {
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, document.title, window.location.pathname);
+      } else {
+        window.location.hash = '';
+      }
+    } catch (e2) {
+      /* Ignore history API issues */
+    }
+    return true;
   }
 
   function loadConnectionConfig() {
@@ -270,28 +304,7 @@
       }
     }
 
-    var hashCfg = parseHashParams();
-    if (hashCfg) {
-      if (hashCfg.gasUrl) {
-        state.conn.gasUrl = trimStr(hashCfg.gasUrl);
-      }
-      if (typeof hashCfg.token === 'string') {
-        state.conn.token = trimStr(hashCfg.token);
-      }
-      if (hashCfg.listId) {
-        state.conn.listId = trimStr(hashCfg.listId);
-      }
-      saveConnectionConfig();
-      try {
-        if (window.history && window.history.replaceState) {
-          window.history.replaceState(null, document.title, window.location.pathname + window.location.search);
-        } else {
-          window.location.hash = '';
-        }
-      } catch (e2) {
-        /* Ignore history API issues */
-      }
-    }
+    applyUrlConfigIfPresent();
   }
 
   function saveConnectionConfig() {
@@ -1494,6 +1507,17 @@
           syncFromGas(true);
         } else {
           renderStatusBar();
+        }
+      });
+      window.addEventListener('hashchange', function () {
+        if (applyUrlConfigIfPresent()) {
+          state.isOffline = false;
+          closeSettingsModal();
+          updateSettingsStatusText();
+          renderBoard();
+          if (isConnected()) {
+            syncFromGas(true);
+          }
         }
       });
     }
