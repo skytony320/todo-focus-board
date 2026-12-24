@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="待辦焦點板">
+  <meta name="format-detection" content="telephone=no">
+  <title>待辦焦點看板 · To-Do Focus Board</title>
+  <link rel="icon" type="image/svg+xml" href="apple-touch-icon.svg?v=20261225-1">
+  <link rel="apple-touch-icon" href="apple-touch-icon.svg?v=20261225-1">
+  <link rel="stylesheet" href="style.css?v=20261225-1">
+</head>
+<body>
+  <div id="board" class="board">
+    <!-- Top Header (~10%) -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="site-title">待辦焦點看板 · To-Do Focus Board</h1>
+        <p id="site-subtitle" class="site-subtitle">示例模式 · 點擊「連接」同步 GOOGLE TASKS</p>
+      </div>
+      <div class="header-right">
+        <button id="btn-add" type="button" class="header-btn header-btn-accent" aria-label="新增待辦任務">＋ 新增</button>
+        <button id="btn-settings" type="button" class="header-btn" aria-label="連接 Google Tasks 與篩選設定">⚙ 連接</button>
+        <button id="theme-toggle" type="button" class="header-btn theme-btn" aria-label="切換日間或夜間模式"><span id="theme-label-full" class="theme-btn-full">◐ 日夜模式</span><span id="theme-label-short" class="theme-btn-short">◐ 日夜</span></button>
+      </div>
+    </header>
+
+    <!-- Main Dual-Column Area (~90%) -->
+    <main class="main">
+      <!-- Left Column: Priority Task Hierarchy (68%) -->
+      <section class="col-left" aria-label="待辦任務優先看板">
+        <!-- Hero Card: Task #1 (Most Important / Urgent) -->
+        <article id="card-hero" class="card card-hero u-gray">
+          <div class="card-top hero-top">
+            <div class="hero-top-left">
+              <div class="card-title hero-section-label">焦點任務 · 最優先</div>
+              <div class="hero-badges">
+                <span id="hero-urgency-badge" class="badge badge-gray">低優先</span>
+                <span id="hero-list-badge" class="badge badge-outline is-hidden">我的任務</span>
+              </div>
+            </div>
+            <div class="card-top-right">
+              <button id="hero-complete-btn" type="button" class="hero-complete-btn" aria-label="標記焦點任務為已完成">✓ 完成</button>
+            </div>
+          </div>
+
+          <div class="hero-body">
+            <div id="hero-title" class="hero-title is-title-med">載入任務中…</div>
+            <div id="hero-due" class="hero-due">--</div>
+            <div id="hero-notes" class="hero-notes is-hidden"></div>
+          </div>
+
+          <div class="hero-footer">
+            <div id="hero-footer-content" class="hero-footer-content">
+              <span class="hero-footer-empty">暫無子任務</span>
+            </div>
+            <div id="hero-source" class="hero-source">自動依緊急程度排序</div>
+          </div>
+        </article>
+
+        <!-- Middle Card: Tasks #2 & #3 Split Boxes -->
+        <article id="card-p1" class="card card-p1">
+          <div class="card-top card-top-compact">
+            <div class="card-title card-title-sec">次要焦點 · 重要推進 <span class="title-en">(Up Next)</span></div>
+            <span id="p1-count-badge" class="badge badge-dark">2 項</span>
+          </div>
+          <div class="p1-boxes">
+            <div id="p1-slot-0" class="p1-box p1-box-left u-gray">
+              <div class="p1-box-empty">暫無更多任務</div>
+            </div>
+            <div id="p1-slot-1" class="p1-box p1-box-right u-gray">
+              <div class="p1-box-empty">暫無更多任務</div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Bottom Card: Tasks #4 - #7 Compact Queue -->
+        <article id="card-p2" class="card card-p2 card-last">
+          <div class="card-top card-top-compact">
+            <div class="card-title card-title-sec">後續待辦 · 佇列 <span class="title-en">(Queue)</span></div>
+            <span id="p2-count-badge" class="badge badge-outline">0 項</span>
+          </div>
+          <div id="p2-grid" class="p2-grid">
+            <div class="p2-empty">暫無排隊任務</div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Right Column: Clock, Progress & Urgency Summary, Completed/Backlog (32%) -->
+      <aside class="col-right" aria-label="時間、進度與已完成清單">
+        <!-- Clock Card -->
+        <article id="card-clock" class="card card-clock">
+          <div id="clock-date" class="clock-date">-- / -- 星期-</div>
+          <div id="clock-time" class="clock-time">--:--:--</div>
+          <div id="clock-service" class="clock-service">載入日期資訊…</div>
+        </article>
+
+        <!-- Progress & Urgency Summary Card -->
+        <article id="card-progress" class="card card-progress">
+          <div class="card-top card-top-compact">
+            <div class="card-top-simple">今日進度 Progress</div>
+          </div>
+          <div class="progress-mid">
+            <div class="progress-nums">
+              <div id="progress-pct" class="progress-pct">0%</div>
+              <div id="progress-ratio" class="progress-ratio">已完成 0 / 0</div>
+            </div>
+            <div class="progress-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="12" y="10" width="40" height="44" rx="8" ry="8"/>
+                <polyline points="22,26 27,31 36,21"/>
+                <line x1="41" y1="26" x2="43" y2="26"/>
+                <line x1="22" y1="39" x2="42" y2="39"/>
+                <line x1="22" y1="46" x2="34" y2="46"/>
+              </svg>
+            </div>
+          </div>
+          <div class="urgency-grid">
+            <div class="urgency-pill u-red-pill">
+              <span class="urgency-dot dot-red"></span>
+              <span class="urgency-name">緊急</span>
+              <span id="count-red" class="urgency-num">0</span>
+            </div>
+            <div class="urgency-pill u-orange-pill">
+              <span class="urgency-dot dot-orange"></span>
+              <span class="urgency-name">重要</span>
+              <span id="count-orange" class="urgency-num">0</span>
+            </div>
+            <div class="urgency-pill u-green-pill">
+              <span class="urgency-dot dot-green"></span>
+              <span class="urgency-name">一般</span>
+              <span id="count-green" class="urgency-num">0</span>
+            </div>
+            <div class="urgency-pill u-gray-pill">
+              <span class="urgency-dot dot-gray"></span>
+              <span class="urgency-name">低優先</span>
+              <span id="count-gray" class="urgency-num">0</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Completed / Backlog Toggle Card -->
+        <article id="card-recent" class="card card-recent">
+          <div class="card-top card-top-compact recent-top">
+            <div id="recent-title" class="card-top-simple">今日已完成</div>
+            <button id="recent-toggle-btn" type="button" class="mini-toggle-btn" aria-label="切換今日已完成與全部待辦池">待辦池</button>
+          </div>
+          <div id="recent-list" class="recent-list">
+            <div class="recent-empty">今日暫無已完成任務</div>
+          </div>
+        </article>
+
+        <!-- Status Bar -->
+        <div id="status-bar" class="status-bar" role="button" tabindex="0" aria-label="點擊立即重新整理 Google Tasks">
+          <span id="last-updated" class="status-text">示例模式 · 點擊右上角「連接」設定 Google Tasks</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Modal: Quick Add Task -->
+  <div id="modal-add" class="modal-scrim is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-add-title" class="modal-title">新增待辦任務</h2>
+        <button id="add-close-btn" type="button" class="modal-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <form id="add-task-form" class="modal-body" autocomplete="off">
+        <div class="form-group">
+          <label class="form-label" for="add-title-input">任務標題 *</label>
+          <input id="add-title-input" type="text" class="form-input" placeholder="例如：回覆銀行按揭文件" maxlength="140" required>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">緊急程度（自動加上 [P0]–[P3] 標籤）</span>
+          <div id="add-urgency-group" class="urgency-select-row">
+            <button type="button" class="urgency-opt opt-red is-selected" data-level="red">紅 · 緊急</button>
+            <button type="button" class="urgency-opt opt-orange" data-level="orange">橙 · 重要</button>
+            <button type="button" class="urgency-opt opt-green" data-level="green">綠 · 一般</button>
+            <button type="button" class="urgency-opt opt-gray" data-level="gray">灰 · 低優先</button>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group form-col">
+            <label class="form-label" for="add-due-input">截止日期（選填）</label>
+            <input id="add-due-input" type="date" class="form-input">
+          </div>
+          <div class="form-group form-col form-col-last">
+            <label class="form-label" for="add-list-select">任務清單</label>
+            <select id="add-list-select" class="form-input"></select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add-notes-input">備註（選填）</label>
+          <textarea id="add-notes-input" class="form-input form-textarea" rows="2" placeholder="簡短補充說明…"></textarea>
+        </div>
+
+        <div id="add-error" class="form-error is-hidden"></div>
+
+        <div class="modal-actions">
+          <button id="add-cancel-btn" type="button" class="btn-secondary">取消</button>
+          <button id="add-submit-btn" type="submit" class="btn-primary">儲存任務</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Google Tasks Connection & Filter Settings -->
+  <div id="modal-settings" class="modal-scrim is-hidden" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+    <div class="modal-panel modal-panel-wide">
+      <div class="modal-header">
+        <h2 id="modal-settings-title" class="modal-title">連接 Google Tasks · 看板設定</h2>
+        <button id="settings-close-btn" type="button" class="modal-close-btn" aria-label="關閉視窗">✕</button>
+      </div>
+      <form id="settings-form" class="modal-body" autocomplete="off">
+        <div class="settings-status-box">
+          <span id="settings-conn-status" class="settings-conn-text">目前狀態：示例模式（未連接 Google Tasks）</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="cfg-gas-url">Google Apps Script Web App 網址（GAS URL）</label>
+          <input id="cfg-gas-url" type="url" class="form-input" placeholder="https://script.google.com/macros/s/XXXX/exec">
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group form-col">
+            <label class="form-label" for="cfg-token">存取密鑰（API Token）</label>
+            <input id="cfg-token" type="password" class="form-input" placeholder="與 Code.gs 的 API_TOKEN 一致">
+          </div>
+          <div class="form-group form-col form-col-last">
+            <label class="form-label" for="cfg-list-filter">顯示清單</label>
+            <select id="cfg-list-filter" class="form-input">
+              <option value="ALL">全部清單（ALL）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-tip">
+          <div class="settings-tip-title">3 分鐘設定提示：</div>
+          <div class="settings-tip-line">1. 開啟 <strong>script.google.com</strong> 新增專案，貼上 <code>gas/Code.gs</code>。</div>
+          <div class="settings-tip-line">2. 左側「服務 (+)」新增 <strong>Tasks API</strong>，並修改 <code>API_TOKEN</code>。</div>
+          <div class="settings-tip-line">3. 部署 → 新增部署 → <strong>網頁應用程式</strong>（執行身分：我；存取權：所有人），貼上網址即可。</div>
+        </div>
+
+        <div id="settings-error" class="form-error is-hidden"></div>
+
+        <div class="modal-actions modal-actions-split">
+          <div class="modal-actions-left">
+            <button id="settings-demo-btn" type="button" class="btn-secondary">切回／重設示例</button>
+          </div>
+          <div class="modal-actions-right">
+            <button id="settings-test-btn" type="button" class="btn-secondary">測試並同步</button>
+            <button id="settings-save-btn" type="submit" class="btn-primary">儲存設定</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="config.js?v=20261225-1"></script>
+  <script src="app.js?v=20261225-1"></script>
+</body>
+</html>
